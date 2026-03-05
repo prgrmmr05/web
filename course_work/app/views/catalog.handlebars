@@ -1,0 +1,112 @@
+<div class="container">
+    <h1 class="section-title">Каталог</h1>
+    
+    <div class="filters">
+        <h3>Фильтры</h3>
+        <form>
+            <div class="filter-group">
+                <label>Поиск</label>
+                <input type="text" id="filterSearch" placeholder="Название товара..." value="{{currentSearch}}">
+            </div>
+            <div class="filter-group">
+                <label>Категория</label>
+                <select id="filterCategory">
+                    <option value="">Все</option>
+                    {{#each categories}}
+                        <option value="{{this.id}}" {{#if (eq ../currentCategory (toString this.id))}}selected{{/if}}>{{this.name}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Цена от</label>
+                <input type="number" id="filterMinPrice" placeholder="0" value="{{filters.minPrice}}">
+            </div>
+            <div class="filter-group">
+                <label>Цена до</label>
+                <input type="number" id="filterMaxPrice" placeholder="999999" value="{{filters.maxPrice}}">
+            </div>
+            <div class="filter-group">
+                <label>Материал</label>
+                <select id="filterMaterial">
+                    <option value="">Все</option>
+                    <option value="Золото 585" {{#if (eq currentMaterial 'Золото 585')}}selected{{/if}}>Золото 585</option>
+                    <option value="Золото 750" {{#if (eq currentMaterial 'Золото 750')}}selected{{/if}}>Золото 750</option>
+                    <option value="Серебро 925" {{#if (eq currentMaterial 'Серебро 925')}}selected{{/if}}>Серебро 925</option>
+                    <option value="Серебро 999" {{#if (eq currentMaterial 'Серебро 999')}}selected{{/if}}>Серебро 999</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Сортировка</label>
+                <select id="filterSort">
+                    <option value="">По умолчанию</option>
+                    <option value="price_asc" {{#if (eq currentSort 'price_asc')}}selected{{/if}}>Цена по возрастанию</option>
+                    <option value="price_desc" {{#if (eq currentSort 'price_desc')}}selected{{/if}}>Цена по убыванию</option>
+                    <option value="name" {{#if (eq currentSort 'name')}}selected{{/if}}>По названию</option>
+                </select>
+            </div>
+            <div class="filter-group" style="flex-direction: row; gap: 10px; margin-top: 10px;">
+                <button id="applyFiltersBtn" class="btn">Применить</button>
+                <button id="resetFiltersBtn" class="btn" style="background: #666;">Сбросить</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="products-grid">
+        {{#each products}}
+            <div class="product-card">
+                <a href="/product/{{this.id}}">
+                    <img src="{{this.image_url}}" alt="{{this.name}}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23f0f0f0%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22>Нет фото</text></svg>'">
+                </a>
+                <div class="product-info">
+                    <h3><a href="/product/{{this.id}}">{{this.name}}</a></h3>
+                    <p class="category">{{this.category_name}}</p>
+                    
+                    {{#if this.discounts}}
+                        <p class="price">
+                            <span class="old-price" style="text-decoration: line-through; color: #999; margin-right: 8px;">{{formatPrice this.price}}</span> 
+                            <span class="new-price" style="color: #d32f2f; font-weight: bold;">{{formatPrice this.finalPrice}}</span>
+                        </p>
+                        
+                        <div style="margin: 8px 0; font-size: 0.9em;">
+                            {{#each this.discounts}}
+                                <span style="display: inline-block; background: {{#if (eq this.type 'Скидка категории')}}#4CAF50{{else}}#2196F3{{/if}}; color: white; padding: 2px 5px; border-radius: 3px; font-size: 11px; margin-right: 3px; margin-bottom: 3px;" title="{{this.description}}">
+                                    {{#if (eq this.type 'Скидка категории')}}📁{{else}}🏷️{{/if}} -{{this.value}}%
+                                </span>
+                            {{/each}}
+                        </div>
+                        
+                        <div style="font-size: 1.1em; font-weight: bold; color: #d32f2f;">
+                            Скидка: {{this.maxDiscount}}%
+                        </div>
+                        
+                        {{#if this.isMaxLimit}}
+                            <div style="font-size: 0.8em; color: #856404; background: #fff3cd; padding: 3px 6px; border-radius: 3px; margin-top: 5px;">
+                                ⚠️ Макс. 40%
+                            </div>
+                        {{/if}}
+                    {{else}}
+                        <p class="price">{{formatPrice this.price}}</p>
+                    {{/if}}
+                    
+                    <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px;">
+                        <button class="btn add-to-cart" data-id="{{this.id}}">В корзину</button>
+                        {{#if @root.user}}
+                            <button class="btn wishlist-btn add-to-wishlist" data-id="{{this.id}}" style="background: #e91e63;">♡</button>
+                            <button class="btn wishlist-btn remove-from-wishlist" data-id="{{this.id}}" style="background: #e91e63; display: none;">♥</button>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        {{/each}}
+    </div>
+
+    {{#if (gt totalPages 1)}}
+    <div class="pagination">
+        {{#if (gt page 1)}}<a href="?page={{subtract page 1}}">← Назад</a>{{/if}}
+        {{#each (range 1 totalPages)}}
+            <a href="?page={{this}}" class="{{#if (eq ../page this)}}active{{/if}}">{{this}}</a>
+        {{/each}}
+        {{#if (lt page totalPages)}}<a href="?page={{add page 1}}">Вперёд →</a>{{/if}}
+    </div>
+    {{/if}}
+</div>

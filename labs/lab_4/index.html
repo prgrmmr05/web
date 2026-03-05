@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ЛР №4 - Вариант 52</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onload="renderDateTable()">
+
+    <h1>Лабораторная работа №4</h1>
+
+    <div id="date-container"></div>
+
+    <hr>
+
+    <h3>Сессия (10.06.2024):</h3>
+    <button id="session-btn" onclick="calculateSessionDays()">Узнать остаток дней</button>
+
+    <hr>
+
+    <h3>Памятная дата:</h3>
+    <button onclick="promptMemorableDate()">Ввести дату</button>
+    <p id="mem-para"></p>
+
+    <hr>
+
+    <h3>Сумма (n-2)²</h3>
+    <p>Введите номер начала и количество через пробел:</p>
+    <input type="text" id="seq-input" placeholder="Например: 1 5">
+    <button onclick="computeSequenceSum()">Вычислить</button>
+    <p id="seq-result"></p>
+
+    <hr>
+
+    <h3>Шашки 8х8 (на объектах и ассоциативных массивах)</h3>
+    <button onclick="drawCheckersBoard()">Нарисовать доску</button>
+    <div id="board-area"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

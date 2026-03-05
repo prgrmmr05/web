@@ -1,0 +1,246 @@
+<div class="container">
+    <h1 class="section-title">Управление скидками</h1>
+    <div class="admin-panel">
+        <div class="admin-tabs">
+            <a href="/admin">Главная</a>
+            <a href="/admin/products">Товары</a>
+            <a href="/admin/orders">Заказы</a>
+            <a href="/admin/categories">Категории</a>
+            <a href="/admin/discounts" class="active">Скидки</a>
+            <a href="/admin/users">Пользователи</a>
+        </div>
+
+        <h2>Скидки на товары</h2>
+        <form style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+            <select id="prodDiscountProduct" required style="padding: 8px; margin: 5px;">
+                <option value="">Выберите товар</option>
+                {{#each products}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
+            </select>
+            <input type="number" id="prodDiscountPercent" placeholder="Скидка %" required style="padding: 8px; margin: 5px; width: 100px;">
+            <input type="date" id="prodDiscountStart" style="padding: 8px; margin: 5px;">
+            <input type="date" id="prodDiscountEnd" style="padding: 8px; margin: 5px;">
+            <button type="button" class="btn" onclick="addProductDiscount()">Добавить</button>
+        </form>
+        <table class="admin-table">
+            <tr><th>Товар</th><th>Скидка</th><th>Период</th><th>Статус</th><th>Действия</th></tr>
+            {{#each productDiscounts}}
+                <tr data-id="{{this.id}}" data-prod="{{this.product_id}}" data-disc="{{this.discount_percent}}" data-start="{{this.start_date}}" data-end="{{this.end_date}}" data-active="{{this.is_active}}">
+                    <td>{{this.product_name}}</td>
+                    <td>{{this.discount_percent}}%</td>
+                    <td>{{this.start_date}} - {{this.end_date}}</td>
+                    <td>{{#if this.is_active}}Активна{{else}}Неактивна{{/if}}</td>
+                    <td>
+                        <button class="btn edit-prod-disc-btn" style="padding: 5px 10px; font-size: 12px;">✏️</button>
+                        <button class="btn delete-prod-disc-btn" style="padding: 5px 10px; font-size: 12px; background: #dc3545;">🗑️</button>
+                    </td>
+                </tr>
+            {{/each}}
+        </table>
+
+        <h2 style="margin-top: 30px;">Скидки на категории</h2>
+        <form style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+            <select id="catDiscountCategory" required style="padding: 8px; margin: 5px;">
+                <option value="">Выберите категорию</option>
+                {{#each categories}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
+            </select>
+            <input type="number" id="catDiscountPercent" placeholder="Скидка %" required style="padding: 8px; margin: 5px; width: 100px;">
+            <input type="date" id="catDiscountStart" style="padding: 8px; margin: 5px;">
+            <input type="date" id="catDiscountEnd" style="padding: 8px; margin: 5px;">
+            <button type="button" class="btn" onclick="addCategoryDiscount()">Добавить</button>
+        </form>
+        <table class="admin-table">
+            <tr><th>Категория</th><th>Скидка</th><th>Период</th><th>Статус</th><th>Действия</th></tr>
+            {{#each categoryDiscounts}}
+                <tr data-id="{{this.id}}" data-cat="{{this.category_id}}" data-disc="{{this.discount_percent}}" data-start="{{this.start_date}}" data-end="{{this.end_date}}" data-active="{{this.is_active}}">
+                    <td>{{this.category_name}}</td>
+                    <td>{{this.discount_percent}}%</td>
+                    <td>{{this.start_date}} - {{this.end_date}}</td>
+                    <td>{{#if this.is_active}}Активна{{else}}Неактивна{{/if}}</td>
+                    <td>
+                        <button class="btn edit-cat-disc-btn" style="padding: 5px 10px; font-size: 12px;">✏️</button>
+                        <button class="btn delete-cat-disc-btn" style="padding: 5px 10px; font-size: 12px; background: #dc3545;">🗑️</button>
+                    </td>
+                </tr>
+            {{/each}}
+        </table>
+
+        <h2 style="margin-top: 30px;">Промокоды</h2>
+        <form style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+            <input type="text" id="promoCode" placeholder="Код" required style="padding: 8px; margin: 5px; width: 150px;">
+            <input type="number" id="promoDiscountPercent" placeholder="Скидка %" style="padding: 8px; margin: 5px; width: 100px;">
+            <input type="number" id="promoDiscountAmount" placeholder="Скидка руб" style="padding: 8px; margin: 5px; width: 100px;">
+            <input type="number" id="promoMinAmount" placeholder="Мин. сумма" style="padding: 8px; margin: 5px; width: 100px;">
+            <input type="number" id="promoMaxUses" placeholder="Макс. использований" style="padding: 8px; margin: 5px; width: 150px;">
+            <input type="date" id="promoStart" style="padding: 8px; margin: 5px;">
+            <input type="date" id="promoEnd" style="padding: 8px; margin: 5px;">
+            <button type="button" class="btn" onclick="addPromoCode()">Добавить</button>
+        </form>
+        <table class="admin-table">
+            <tr><th>Код</th><th>Скидка</th><th>Мин. сумма</th><th>Исп.</th><th>Период</th><th>Действия</th></tr>
+            {{#each promoCodes}}
+                <tr data-id="{{this.id}}" data-code="{{this.code}}" data-discp="{{this.discount_percent}}" data-disa="{{this.discount_amount}}" data-min="{{this.min_order_amount}}" data-max="{{this.max_uses}}" data-start="{{this.start_date}}" data-end="{{this.end_date}}" data-active="{{this.is_active}}">
+                    <td>{{this.code}}</td>
+                    <td>{{#if this.discount_percent}}{{this.discount_percent}}%{{else}}{{this.discount_amount}} руб{{/if}}</td>
+                    <td>{{this.min_order_amount}}</td>
+                    <td>{{this.uses_count}}/{{this.max_uses}}</td>
+                    <td>{{this.start_date}} - {{this.end_date}}</td>
+                    <td>
+                        <button class="btn edit-promo-btn" style="padding: 5px 10px; font-size: 12px;">✏️</button>
+                        <button class="btn delete-promo-btn" style="padding: 5px 10px; font-size: 12px; background: #dc3545;">🗑️</button>
+                    </td>
+                </tr>
+            {{/each}}
+        </table>
+
+        <h2 style="margin-top: 30px;">Скидки на сумму заказа</h2>
+        <form style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+            <input type="number" id="orderMinAmount" placeholder="Мин. сумма" required style="padding: 8px; margin: 5px; width: 150px;">
+            <input type="number" id="orderDiscountPercent" placeholder="Скидка %" required style="padding: 8px; margin: 5px; width: 100px;">
+            <input type="date" id="orderDiscountStart" style="padding: 8px; margin: 5px;">
+            <input type="date" id="orderDiscountEnd" style="padding: 8px; margin: 5px;">
+            <button type="button" class="btn" onclick="addOrderDiscount()">Добавить</button>
+        </form>
+        <table class="admin-table">
+            <tr><th>Мин. сумма</th><th>Скидка</th><th>Период</th><th>Статус</th><th>Действия</th></tr>
+            {{#each orderDiscounts}}
+                <tr data-id="{{this.id}}" data-min="{{this.min_amount}}" data-disc="{{this.discount_percent}}" data-start="{{this.start_date}}" data-end="{{this.end_date}}" data-active="{{this.is_active}}">
+                    <td>{{this.min_amount}} руб</td>
+                    <td>{{this.discount_percent}}%</td>
+                    <td>{{this.start_date}} - {{this.end_date}}</td>
+                    <td>{{#if this.is_active}}Активна{{else}}Неактивна{{/if}}</td>
+                    <td>
+                        <button class="btn edit-order-disc-btn" style="padding: 5px 10px; font-size: 12px;">✏️</button>
+                        <button class="btn delete-order-disc-btn" style="padding: 5px 10px; font-size: 12px; background: #dc3545;">🗑️</button>
+                    </td>
+                </tr>
+            {{/each}}
+        </table>
+    </div>
+</div>
+
+<!-- Edit Modals -->
+<div id="editDiscountModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; overflow-y:auto;">
+    <div style="background:white; margin:50px auto; padding:30px; max-width:400px; border-radius:10px; max-height:90vh; overflow-y:auto;">
+        <h2>Редактировать скидку</h2>
+        <form id="editDiscountForm">
+            <input type="hidden" id="editDiscountId">
+            <div style="margin-bottom:15px;"><label>Скидка %</label><input type="number" id="editDiscountPercent" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Дата начала</label><input type="date" id="editDiscountStart" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Дата окончания</label><input type="date" id="editDiscountEnd" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label><input type="checkbox" id="editDiscountActive"> Активна</label></div>
+            <button type="submit" class="btn">Сохранить</button>
+            <button type="button" onclick="$('#editDiscountModal').hide()" class="btn" style="background:#666;">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<div id="editPromoModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; overflow-y:auto;">
+    <div style="background:white; margin:50px auto; padding:30px; max-width:400px; border-radius:10px; max-height:90vh; overflow-y:auto;">
+        <h2>Редактировать промокод</h2>
+        <form id="editPromoForm">
+            <input type="hidden" id="editPromoId">
+            <div style="margin-bottom:15px;"><label>Код</label><input type="text" id="editPromoCode" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Скидка %</label><input type="number" id="editPromoPercent" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Скидка руб</label><input type="number" id="editPromoAmount" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Мин. сумма</label><input type="number" id="editPromoMin" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Макс. использований</label><input type="number" id="editPromoMax" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Дата начала</label><input type="date" id="editPromoStart" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label>Дата окончания</label><input type="date" id="editPromoEnd" style="width:100%; padding:10px; border:1px solid #ddd;"></div>
+            <div style="margin-bottom:15px;"><label><input type="checkbox" id="editPromoActive"> Активен</label></div>
+            <button type="submit" class="btn">Сохранить</button>
+            <button type="button" onclick="$('#editPromoModal').hide()" class="btn" style="background:#666;">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function addProductDiscount() {
+    $.post('/admin/discounts/product', { productId: $('#prodDiscountProduct').val(), discountPercent: $('#prodDiscountPercent').val(), startDate: $('#prodDiscountStart').val(), endDate: $('#prodDiscountEnd').val() }, function(res) { if(res.success) { alert('Добавлено!'); location.reload(); } else alert('Ошибка'); });
+}
+function addCategoryDiscount() {
+    $.post('/admin/discounts/category', { categoryId: $('#catDiscountCategory').val(), discountPercent: $('#catDiscountPercent').val(), startDate: $('#catDiscountStart').val(), endDate: $('#catDiscountEnd').val() }, function(res) { if(res.success) { alert('Добавлено!'); location.reload(); } else alert('Ошибка'); });
+}
+function addPromoCode() {
+    $.post('/admin/discounts/promo', { code: $('#promoCode').val(), discountPercent: $('#promoDiscountPercent').val(), discountAmount: $('#promoDiscountAmount').val(), minOrderAmount: $('#promoMinAmount').val(), maxUses: $('#promoMaxUses').val(), startDate: $('#promoStart').val(), endDate: $('#promoEnd').val() }, function(res) { if(res.success) { alert('Добавлено!'); location.reload(); } else alert('Ошибка'); });
+}
+function addOrderDiscount() {
+    $.post('/admin/discounts/order-amount', { minAmount: $('#orderMinAmount').val(), discountPercent: $('#orderDiscountPercent').val(), startDate: $('#orderDiscountStart').val(), endDate: $('#orderDiscountEnd').val() }, function(res) { if(res.success) { alert('Добавлено!'); location.reload(); } else alert('Ошибка'); });
+}
+
+// Edit product discount
+$('.edit-prod-disc-btn').on('click', function() {
+    const row = $(this).closest('tr');
+    $('#editDiscountId').val(row.data('id'));
+    $('#editDiscountPercent').val(row.data('disc'));
+    $('#editDiscountStart').val(row.data('start') || '');
+    $('#editDiscountEnd').val(row.data('end') || '');
+    $('#editDiscountActive').prop('checked', row.data('active') == 1);
+    $('#editDiscountModal').attr('data-type', 'product').show();
+});
+$('.delete-prod-disc-btn').on('click', function() {
+    if(!confirm('Удалить?')) return;
+    $.ajax({ url: '/admin/discounts/product/' + $(this).closest('tr').data('id'), method: 'DELETE', success: function() { location.reload(); }});
+});
+
+// Edit category discount
+$('.edit-cat-disc-btn').on('click', function() {
+    const row = $(this).closest('tr');
+    $('#editDiscountId').val(row.data('id'));
+    $('#editDiscountPercent').val(row.data('disc'));
+    $('#editDiscountStart').val(row.data('start') || '');
+    $('#editDiscountEnd').val(row.data('end') || '');
+    $('#editDiscountActive').prop('checked', row.data('active') == 1);
+    $('#editDiscountModal').attr('data-type', 'category').show();
+});
+$('.delete-cat-disc-btn').on('click', function() {
+    if(!confirm('Удалить?')) return;
+    $.ajax({ url: '/admin/discounts/category/' + $(this).closest('tr').data('id'), method: 'DELETE', success: function() { location.reload(); }});
+});
+
+// Edit promo
+$('.edit-promo-btn').on('click', function() {
+    const row = $(this).closest('tr');
+    $('#editPromoId').val(row.data('id'));
+    $('#editPromoCode').val(row.data('code'));
+    $('#editPromoPercent').val(row.data('discp') || '');
+    $('#editPromoAmount').val(row.data('disa') || '');
+    $('#editPromoMin').val(row.data('min') || '');
+    $('#editPromoMax').val(row.data('max') || '');
+    $('#editPromoStart').val(row.data('start') || '');
+    $('#editPromoEnd').val(row.data('end') || '');
+    $('#editPromoActive').prop('checked', row.data('active') == 1);
+    $('#editPromoModal').show();
+});
+$('.delete-promo-btn').on('click', function() {
+    if(!confirm('Удалить?')) return;
+    $.ajax({ url: '/admin/discounts/promo/' + $(this).closest('tr').data('id'), method: 'DELETE', success: function() { location.reload(); }});
+});
+
+// Edit order discount
+$('.edit-order-disc-btn').on('click', function() {
+    const row = $(this).closest('tr');
+    $('#editDiscountId').val(row.data('id'));
+    $('#editDiscountPercent').val(row.data('disc'));
+    $('#editDiscountStart').val(row.data('start') || '');
+    $('#editDiscountEnd').val(row.data('end') || '');
+    $('#editDiscountActive').prop('checked', row.data('active') == 1);
+    $('#editDiscountModal').attr('data-type', 'order').show();
+});
+$('.delete-order-disc-btn').on('click', function() {
+    if(!confirm('Удалить?')) return;
+    $.ajax({ url: '/admin/discounts/order-amount/' + $(this).closest('tr').data('id'), method: 'DELETE', success: function() { location.reload(); }});
+});
+
+$('#editDiscountForm').on('submit', function(e) {
+    e.preventDefault();
+    const type = $('#editDiscountModal').attr('data-type');
+    const id = $('#editDiscountId').val();
+    $.ajax({ url: '/admin/discounts/' + type + '/' + id, method: 'PUT', data: { discountPercent: $('#editDiscountPercent').val(), startDate: $('#editDiscountStart').val(), endDate: $('#editDiscountEnd').val(), isActive: $('#editDiscountActive').is(':checked') ? 1 : 0 }, success: function() { alert('Сохранено!'); location.reload(); }});
+});
+
+$('#editPromoForm').on('submit', function(e) {
+    e.preventDefault();
+    const id = $('#editPromoId').val();
+    $.ajax({ url: '/admin/discounts/promo/' + id, method: 'PUT', data: { code: $('#editPromoCode').val(), discountPercent: $('#editPromoPercent').val(), discountAmount: $('#editPromoAmount').val(), minOrderAmount: $('#editPromoMin').val(), maxUses: $('#editPromoMax').val(), startDate: $('#editPromoStart').val(), endDate: $('#editPromoEnd').val(), isActive: $('#editPromoActive').is(':checked') ? 1 : 0 }, success: function() { alert('Сохранено!'); location.reload(); }});
+});
+</script>

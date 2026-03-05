@@ -1,0 +1,37 @@
+<div class="container">
+    <div class="hero">
+        <h1>Ювелирный Салон</h1>
+        <p>Эксклюзивные украшения из золота и серебра</p>
+        <a href="/catalog" class="btn">Смотреть каталог</a>
+    </div>
+
+    <h2 class="section-title">Категории</h2>
+    <div class="categories-bar">
+        {{#each categories}}
+            <a href="/catalog?category={{this.id}}">{{this.name}}</a>
+        {{/each}}
+    </div>
+
+    <h2 class="section-title">Новинки</h2>
+    <div class="products-grid">
+        {{#each products}}
+            <div class="product-card">
+                <a href="/product/{{this.id}}">
+                    <img src="{{this.image_url}}" alt="{{this.name}}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23f0f0f0%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22>Нет фото</text></svg>'">
+                </a>
+                <div class="product-info">
+                    <h3><a href="/product/{{this.id}}">{{this.name}}</a></h3>
+                    <p class="category">{{this.category_name}}</p>
+                    <p class="price">{{formatPrice this.price}}</p>
+                    <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                        <button class="btn add-to-cart" data-id="{{this.id}}">В корзину</button>
+                        {{#if @root.user}}
+                            <button class="btn wishlist-btn add-to-wishlist" data-id="{{this.id}}" style="background: #e91e63;">♡</button>
+                            <button class="btn wishlist-btn remove-from-wishlist" data-id="{{this.id}}" style="background: #e91e63; display: none;">♥</button>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        {{/each}}
+    </div>
+</div>

@@ -1,0 +1,42 @@
+body { font-family: 'Ubuntu', sans-serif; background-color: #f4f4f4; color: #333; }
+header { background-color: #333; color: white; padding: 20px; text-align: center; }
+.container { width: 80%; margin: 20px auto; }
+
+/* Стили вкладок [cite: 912-923] */
+.tabs a { text-decoration: none; color: inherit; }
+.tabs a span {
+    display: inline-block;
+    border-radius: 5px 5px 0 0;
+    width: 140px;
+    margin-right: 5px;
+    text-align: center;
+    background: #ddd;
+    padding: 10px 5px;
+    cursor: pointer;
+}
+.tabs a span.active { background: #fff; border: 1px solid #ccc; border-bottom: none; }
+
+/* ПУНКТ 13, 14: Стилизация блоков сущностей */
+.content { background: #fff; padding: 20px; border: 1px solid #ccc; min-height: 300px; }
+.service-item {
+    border: 1px solid #eee;
+    margin-bottom: 10px;
+    padding: 15px;
+    border-radius: 8px;
+    background: #fafafa;
+}
+.service-item:nth-child(even) { background: #f0f0ff; }
+.service-item h3 { margin: 0 0 5px 0; color: #2c3e50; }
+.service-item p { margin: 3px 0; font-size: 0.9em; }
+.category-tag {
+    display: inline-block;
+    background: #e1e1e1;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8em;
+    margin-right: 5px;
+}
+
+/* Стили формы добавления */
+.add-form input, .add-form button { display: block; width: 100%; margin-bottom: 10px; padding: 8px; }
+.add-form label { font-weight: bold; }

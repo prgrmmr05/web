@@ -1,0 +1,97 @@
+<div class="container">
+    <div class="product-detail">
+        <div class="image">
+            <img src="{{product.image_url}}" alt="{{product.name}}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22><rect fill=%22%23f0f0f0%22 width=%22400%22 height=%22400%22/><text x=%22200%22 y=%22200%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22>Нет фото</text></svg>'">
+        </div>
+        <div class="info">
+            <h1>{{product.name}}</h1>
+            <p class="category">Категория: {{product.category_name}}</p>
+            
+            {{#if discounts}}
+                <p class="price">
+                    <span class="old-price" style="text-decoration: line-through; color: #999; margin-right: 10px;">{{formatPrice product.price}}</span> 
+                    <span class="new-price" style="color: #d32f2f; font-weight: bold;">{{formatPrice finalPrice}}</span>
+                </p>
+                
+                <div class="discounts-breakdown" style="font-size: 0.9em; color: #555; background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #d32f2f;">
+                    <div style="font-weight: bold; margin-bottom: 10px; color: #333; font-size: 1.1em;">🏷️ Примененные скидки:</div>
+                    {{#each discounts}}
+                        <div style="margin-bottom: 8px; padding: 5px 0; border-bottom: 1px dashed #eee; display: flex; align-items: center;">
+                            <span style="background: {{#if (eq this.type 'Скидка категории')}}#4CAF50{{else}}#2196F3{{/if}}; color: white; padding: 3px 8px; border-radius: 3px; font-size: 0.85em; margin-right: 10px; min-width: 120px;">
+                                {{this.type}}
+                            </span>
+                            <span style="color: green; font-weight: bold;">-{{this.value}}%</span>
+                            {{#if this.description}}
+                                <span style="color: #666; font-size: 0.9em; margin-left: 10px;">({{this.description}})</span>
+                            {{/if}}
+                        </div>
+                    {{/each}}
+                    
+                    <div style="margin-top: 12px; padding-top: 10px; border-top: 2px solid #ddd; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+                        <span>ИТОГО:</span>
+                        <span style="color: #d32f2f; font-size: 1.2em;">-{{discount}}%</span>
+                    </div>
+                </div>
+
+                {{#if isMaxReached}}
+                    <div style="font-size: 0.9em; color: #856404; background: #fff3cd; border: 1px solid #ffeeba; padding: 10px 15px; border-radius: 4px; margin-bottom: 20px; display: flex; align-items: center;">
+                        <span style="font-size: 1.2em; margin-right: 10px;">⚠️</span>
+                        <span><strong>Максимальная скидка достигнута!</strong> В салоне действует ограничение: максимальная суммарная скидка не может превышать 40%.</span>
+                    </div>
+                {{/if}}
+            {{else}}
+                <p class="price">{{formatPrice product.price}}</p>
+            {{/if}}
+
+            <p class="stock {{#if product.stock}}in-stock{{else}}out-stock{{/if}}">
+                {{#if product.stock}}В наличии: {{product.stock}} шт.{{else}}Нет в наличии{{/if}}
+            </p>
+            
+            <div class="product-actions">
+                {{#if product.stock}}
+                    <button class="btn add-to-cart" data-id="{{product.id}}">Добавить в корзину</button>
+                {{else}}
+                    <button class="btn" disabled style="opacity: 0.5;">Нет в наличии</button>
+                {{/if}}
+                {{#if @root.user}}
+                    <button class="btn wishlist-btn add-to-wishlist" data-id="{{product.id}}" style="background: #e91e63;">♡ В избранное</button>
+                    <button class="btn wishlist-btn remove-from-wishlist" data-id="{{product.id}}" style="background: #e91e63; display: none;">♥ В избранном</button>
+                {{/if}}
+            </div>
+
+            <div class="product-meta">
+                <p><strong>Артикул:</strong> {{product.sku}}</p>
+                <p><strong>Материал:</strong> {{product.material}}</p>
+                <p><strong>Вес:</strong> {{product.weight}} г</p>
+                {{#if product.gems}}<p><strong>Вставки:</strong> {{product.gems}}</p>{{/if}}
+                {{#if product.description}}<p><strong>Описание:</strong> {{product.description}}</p>{{/if}}
+            </div>
+        </div>
+    </div>
+
+    {{#if related}}
+    <div class="related-products">
+        <h2 class="section-title">Похожие товары</h2>
+        <div class="products-grid">
+            {{#each related}}
+                <div class="product-card">
+                    <a href="/product/{{this.id}}">
+                        <img src="{{this.image_url}}" alt="{{this.name}}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23f0f0f0%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22>Нет фото</text></svg>'">
+                    </a>
+                    <div class="product-info">
+                        <h3><a href="/product/{{this.id}}">{{this.name}}</a></h3>
+                        <p class="price">{{formatPrice this.price}}</p>
+                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                            <button class="btn add-to-cart" data-id="{{this.id}}">В корзину</button>
+                            {{#if @root.user}}
+                                <button class="btn wishlist-btn add-to-wishlist" data-id="{{this.id}}" style="background: #e91e63;">♡</button>
+                                <button class="btn wishlist-btn remove-from-wishlist" data-id="{{this.id}}" style="background: #e91e63; display: none;">♥</button>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+            {{/each}}
+        </div>
+    </div>
+    {{/if}}
+</div>

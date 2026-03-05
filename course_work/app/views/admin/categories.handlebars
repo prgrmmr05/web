@@ -1,0 +1,88 @@
+<div class="container">
+    <h1 class="section-title">Управление категориями</h1>
+    <div class="admin-panel">
+        <div class="admin-tabs">
+            <a href="/admin">Главная</a>
+            <a href="/admin/products">Товары</a>
+            <a href="/admin/orders">Заказы</a>
+            <a href="/admin/categories" class="active">Категории</a>
+            <a href="/admin/discounts">Скидки</a>
+            <a href="/admin/users">Пользователи</a>
+        </div>
+        <h2>Добавить категорию</h2>
+        <form id="addCategoryForm" style="margin-bottom: 30px;">
+            <input type="text" name="name" placeholder="Название" required style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 300px;">
+            <input type="text" name="description" placeholder="Описание" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 300px;">
+            <input type="number" name="discountPercent" placeholder="Скидка %" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 150px;">
+            <button type="submit" class="btn">Добавить</button>
+        </form>
+        <h2>Список категорий</h2>
+        <table class="admin-table">
+            <tr><th>ID</th><th>Название</th><th>Описание</th><th>Скидка</th><th>Действия</th></tr>
+            {{#each categories}}
+                <tr data-id="{{this.id}}" data-name="{{this.name}}" data-desc="{{this.description}}" data-disc="{{this.discount_percent}}">
+                    <td>{{this.id}}</td>
+                    <td>{{this.name}}</td>
+                    <td>{{this.description}}</td>
+                    <td>{{this.discount_percent}}%</td>
+                    <td>
+                        <button class="btn edit-cat-btn" data-id="{{this.id}}" style="padding: 5px 10px; font-size: 12px;">✏️</button>
+                        <button class="btn delete-cat-btn" data-id="{{this.id}}" style="padding: 5px 10px; font-size: 12px; background: #dc3545;">🗑️</button>
+                    </td>
+                </tr>
+            {{/each}}
+        </table>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editCatModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div style="background: white; margin: 50px auto; padding: 30px; max-width: 400px; border-radius: 10px; max-height: 90vh; overflow-y: auto;">
+        <h2>Редактировать категорию</h2>
+        <form id="editCatForm">
+            <input type="hidden" name="id" id="editCatId">
+            <div style="margin-bottom: 15px;"><label>Название</label><input type="text" name="name" id="editCatName" required style="width: 100%; padding: 10px; border: 1px solid #ddd;"></div>
+            <div style="margin-bottom: 15px;"><label>Описание</label><input type="text" name="description" id="editCatDesc" style="width: 100%; padding: 10px; border: 1px solid #ddd;"></div>
+            <div style="margin-bottom: 15px;"><label>Скидка %</label><input type="number" name="discountPercent" id="editCatDisc" style="width: 100%; padding: 10px; border: 1px solid #ddd;"></div>
+            <button type="submit" class="btn">Сохранить</button>
+            <button type="button" onclick="$('#editCatModal').hide()" class="btn" style="background: #666;">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<script>
+$('#addCategoryForm').on('submit', function(e) {
+    e.preventDefault();
+    $.ajax({ url: '/admin/categories', method: 'POST', data: $(this).serialize(), success: function(res) {
+        if (res.success) { alert('Категория добавлена!'); location.reload(); }
+        else alert('Ошибка');
+    }});
+});
+
+$('.edit-cat-btn').on('click', function() {
+    const row = $(this).closest('tr');
+    $('#editCatId').val(row.data('id'));
+    $('#editCatName').val(row.data('name'));
+    $('#editCatDesc').val(row.data('desc') || '');
+    $('#editCatDisc').val(row.data('disc') || 0);
+    $('#editCatModal').show();
+});
+
+$('#editCatForm').on('submit', function(e) {
+    e.preventDefault();
+    const id = $('#editCatId').val();
+    $.ajax({ url: '/admin/categories/' + id, method: 'PUT', data: $(this).serialize(), success: function(res) {
+        if (res.success) { alert('Сохранено!'); location.reload(); }
+        else alert('Ошибка');
+    }});
+});
+
+$('.delete-cat-btn').on('click', function() {
+    if (!confirm('Удалить категорию?')) return;
+    const id = $(this).data('id');
+    $.ajax({ url: '/admin/categories/' + id, method: 'DELETE', success: function(res) {
+        if (res.success) location.reload();
+        else alert('Ошибка: ' + (res.error || ''));
+    }});
+});
+</script>

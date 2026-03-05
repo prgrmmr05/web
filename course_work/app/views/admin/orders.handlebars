@@ -1,0 +1,105 @@
+<div class="container">
+    <h1 class="section-title">Управление заказами</h1>
+    <div class="admin-panel">
+        <div class="admin-tabs">
+            <a href="/admin">Главная</a>
+            <a href="/admin/products">Товары</a>
+            <a href="/admin/orders" class="active">Заказы</a>
+            <a href="/admin/categories">Категории</a>
+            <a href="/admin/discounts">Скидки</a>
+            <a href="/admin/users">Пользователи</a>
+        </div>
+        
+        <h2>Список заказов</h2>
+        <table class="admin-table">
+            <tr><th>ID</th><th>Покупатель</th><th>Сумма</th><th>Статус</th><th>Дата</th><th>Действия</th></tr>
+            {{#each orders}}
+                <tr data-id="{{this.id}}" data-first="{{this.first_name}}" data-last="{{this.last_name}}" data-email="{{this.email}}" data-total="{{this.total}}" data-status="{{this.status}}" data-created="{{this.created_at}}">
+                    <td>{{this.id}}</td>
+                    <td>{{#if this.first_name}}{{this.first_name}} {{this.last_name}} ({{this.email}}){{else}}Гость{{/if}}</td>
+                    <td>{{formatPrice this.total}}</td>
+                    <td class="status-cell">{{#if (eq this.status "pending")}}Ожидает{{else}}{{#if (eq this.status "processing")}}Обрабатывается{{else}}{{#if (eq this.status "shipped")}}Отправлен{{else}}{{#if (eq this.status "delivered")}}Доставлен{{else}}{{#if (eq this.status "cancelled")}}Отменён{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}</td>
+                    <td>{{this.created_at}}</td>
+                    <td>
+                        <button class="btn edit-order-btn" data-id="{{this.id}}" style="padding: 5px 10px; font-size: 12px;">✏️</button>
+                        <button class="btn delete-order-btn" data-id="{{this.id}}" style="padding: 5px 10px; font-size: 12px; background: #dc3545;">🗑️</button>
+                    </td>
+                </tr>
+            {{/each}}
+        </table>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editOrderModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div style="background: white; margin: 50px auto; padding: 30px; max-width: 500px; border-radius: 10px; max-height: 90vh; overflow-y: auto;">
+        <h2>Редактировать заказ</h2>
+        <form id="editOrderForm">
+            <input type="hidden" name="id" id="editOrderId">
+            <div style="margin-bottom: 15px;">
+                <label>ID заказа</label>
+                <input type="text" id="editOrderDisplayId" disabled style="width: 100%; padding: 10px; border: 1px solid #ddd; background: #f5f5f5;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Покупатель</label>
+                <input type="text" id="editOrderCustomer" disabled style="width: 100%; padding: 10px; border: 1px solid #ddd; background: #f5f5f5;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Сумма</label>
+                <input type="text" id="editOrderTotal" disabled style="width: 100%; padding: 10px; border: 1px solid #ddd; background: #f5f5f5;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Дата</label>
+                <input type="text" id="editOrderDate" disabled style="width: 100%; padding: 10px; border: 1px solid #ddd; background: #f5f5f5;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Статус</label>
+                <select name="status" id="editOrderStatus" style="width: 100%; padding: 10px; border: 1px solid #ddd;">
+                    <option value="pending">Ожидает</option>
+                    <option value="processing">Обрабатывается</option>
+                    <option value="shipped">Отправлен</option>
+                    <option value="delivered">Доставлен</option>
+                    <option value="cancelled">Отменён</option>
+                </select>
+            </div>
+            <button type="submit" class="btn">Сохранить</button>
+            <button type="button" onclick="$('#editOrderModal').hide()" class="btn" style="background: #666;">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<script>
+$('.edit-order-btn').on('click', function() {
+    const row = $(this).closest('tr');
+    $('#editOrderId').val(row.data('id'));
+    $('#editOrderDisplayId').val(row.data('id'));
+    $('#editOrderCustomer').val(row.data('first') + ' ' + row.data('last') + ' (' + row.data('email') + ')');
+    $('#editOrderTotal').val(row.data('total') + ' ₽');
+    $('#editOrderDate').val(row.data('created'));
+    $('#editOrderStatus').val(row.data('status'));
+    $('#editOrderModal').show();
+});
+
+$('#editOrderForm').on('submit', function(e) {
+    e.preventDefault();
+    const id = $('#editOrderId').val();
+    const status = $('#editOrderStatus').val();
+    $.post('/admin/orders/' + id + '/status', { status: status }, function(res) {
+        if (res.success) {
+            alert('Статус обновлён!');
+            location.reload();
+        } else {
+            alert('Ошибка: ' + (res.error || ''));
+        }
+    });
+});
+
+$('.delete-order-btn').on('click', function() {
+    if (!confirm('Удалить заказ? Это действие нельзя отменить.')) return;
+    const id = $(this).data('id');
+    $.ajax({ url: '/admin/orders/' + id, method: 'DELETE', success: function(res) {
+        if (res.success) location.reload();
+        else alert('Ошибка: ' + (res.error || ''));
+    }});
+});
+</script>

@@ -1,0 +1,40 @@
+body {
+    font-family: Arial;
+}
+
+table {
+    border-collapse: collapse;
+    border: 2px solid black;
+}
+
+td {
+    width: 80px;
+    height: 80px;
+    border: 1px solid black;
+    text-align: center;
+}
+
+.dark {
+    background: gray;
+}
+
+.light {
+    background: white;
+}
+
+.black {
+    width: 60px;
+    height: 60px;
+    background: black;
+    border-radius: 50%;
+    margin: auto;
+}
+
+.white {
+    width: 60px;
+    height: 60px;
+    background: white;
+    border-radius: 50%;
+    margin: auto;
+    border: 1px solid black;
+}

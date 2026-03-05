@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Лабораторная работа №5 - Вариант 65</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; margin: 0; height: 100vh; background: #e9ecef; }
+        .column { flex: 1; padding: 25px; border-right: 2px solid #dee2e6; box-sizing: border-box; background: white; overflow-y: auto; }
+        
+        /* Сообщение об ошибке URI */
+        #url-error { 
+            display: none; 
+            background: #fff3cd; 
+            color: #856404; 
+            border: 1px solid #ffeeba; 
+            padding: 10px; 
+            margin-bottom: 15px; 
+            border-radius: 4px; 
+            font-size: 13px;
+        }
+
+        /* Стили Графика */
+        #graph-container { 
+            width: 400px; height: 400px; border: 2px solid #212529; 
+            position: relative; background: #fff; margin-top: 15px; 
+            overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .controls { margin-bottom: 20px; padding: 15px; background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px; }
+        .dot { position: absolute; width: 3px; height: 3px; background: #dc3545; border-radius: 50%; z-index: 10; }
+        .grid-line { position: absolute; background: #e9ecef; z-index: 1; }
+        .axis { position: absolute; background: #212529; z-index: 5; }
+        .axis-label { position: absolute; font-size: 10px; color: #adb5bd; z-index: 6; }
+        .axis-arrow { position: absolute; font-weight: bold; z-index: 7; color: #212529; }
+
+        /* Стили Карт */
+        #card-display { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+        .card {
+            width: 80px; height: 120px;
+            background: white; border: 1px solid #adb5bd;
+            border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 8px; position: relative; user-select: none;
+        }
+        .card-corner { font-weight: bold; font-size: 16px; line-height: 1; }
+        .card-center-icon { 
+            font-size: 40px; text-align: center; flex-grow: 1; 
+            display: flex; align-items: center; justify-content: center; 
+        }
+        .card-corner.bottom { transform: rotate(180deg); text-align: left; }
+        .red { color: #d63384; }
+        .black { color: #212529; }
+        
+        button { cursor: pointer; padding: 5px 10px; margin: 2px; }
+        input { padding: 8px; border-radius: 4px; border: 1px solid #ced4da; }
+    </style>
+</head>
+<body>
+
+    <div class="column">
+        <h2>График: y = sin²(x)</h2>
+        
+        <div id="url-error">⚠️ Внимание: Обнаружен некорректный параметр <b>shiftX</b> в URI. Использовано значение по умолчанию (200).</div>
+
+        <div class="controls">
+            <strong>Масштаб (П.5):</strong>
+            <button onclick="changeZoom(1.2)">Увеличить</button>
+            <button onclick="changeZoom(0.8)">Уменьшить</button>
+            <br><br>
+            <strong>Сдвиг Y (П.7):</strong>
+            <button onclick="changeYShift(-30)">Вверх ↑</button>
+            <button onclick="changeYShift(30)">Вниз ↓</button>
+        </div>
+        <p><small>Параметр <code>?shiftX=...</code> в URL (защищен)</small></p>
+        <div id="graph-container"></div>
+    </div>
+
+    <div class="column">
+        <h2>Покер: Поиск Тройки</h2>
+        <div class="controls">
+            <label>Введите 5 карт (через запятую):</label><br>
+            <input type="text" id="cardsInput" value="Туз, Дама, Туз, 8, Туз" style="width: 80%;">
+            <button onclick="checkPokerHand()">Раздать и проверить</button>
+        </div>
+        
+        <div id="card-display"></div>
+        <div id="status-msg" style="margin-top: 20px; font-size: 1.2em; font-weight: bold;"></div>
+        <p><small>Отладочная информация — в консоли (F12)</small></p>
+    </div>
+
+<script>
+    /** ГРАФИК (Вариант 65)**/
+
+    function getValidatedShiftX() {
+        const urlParams = new URLSearchParams(window.location.search);
+        let val = urlParams.get('shiftX');
+        
+        if (val === null) return 200; 
+
+        
+        // ^ - начало строки
+        // -? - возможный минус
+        // \d+ - одна или более цифр
+        // $ - конец строки
+        const isStrictNumber = /^-?\d+$/.test(val);
+
+        let parsed = parseInt(val);
+
+        // если это не строгое число ИЛИ это NaN ИЛИ вне диапазона
+        if (!isStrictNumber || isNaN(parsed) || parsed < -500 || parsed > 900) {
+            document.getElementById('url-error').style.display = 'block';
+            console.warn("URL: Некорректный формат shiftX. Сброс на 200.");
+            return 200;
+        }
+        
+        return parsed;
+    }
+
+    let scale = 60; 
+    let shiftY = 250; 
+    let shiftX = getValidatedShiftX();
+
+    function drawGraph() {
+        const container = document.getElementById('graph-container');
+        container.innerHTML = ''; 
+
+        // Отрисовка масштабируемой сетки (П.8, П.9)
+        for (let i = -15; i <= 15; i++) {
+            let xPos = shiftX + (i * scale);
+            let yPos = shiftY + (i * scale);
+
+            if (xPos >= 0 && xPos <= 400) {
+                container.appendChild(createDiv('grid-line', { width: '1px', height: '400px', left: xPos + 'px', top: '0' }));
+                let lbl = createDiv('axis-label', { left: (xPos + 2) + 'px', top: (shiftY + 2) + 'px' });
+                lbl.innerText = i; container.appendChild(lbl);
+            }
+            if (yPos >= 0 && yPos <= 400) {
+                container.appendChild(createDiv('grid-line', { width: '400px', height: '1px', top: yPos + 'px', left: '0' }));
+                if (i !== 0) {
+                    let lbl = createDiv('axis-label', { left: (shiftX + 5) + 'px', top: (yPos - 12) + 'px' });
+                    lbl.innerText = -i; container.appendChild(lbl);
+                }
+            }
+        }
+
+        // Оси
+        container.appendChild(createDiv('axis', { width: '400px', height: '2px', top: shiftY + 'px', left: '0' }));
+        container.appendChild(createDiv('axis', { width: '2px', height: '400px', left: shiftX + 'px', top: '0' }));
+        
+        // y = sin^2(x)
+        for (let x = -10; x <= 10; x += 0.02) {
+            let y = Math.pow(Math.sin(x), 2);
+            let pxX = shiftX + (x * scale);
+            let pxY = shiftY - (y * scale);
+            if (pxX >= 0 && pxX <= 400 && pxY >= 0 && pxY <= 400) {
+                container.appendChild(createDiv('dot', { left: pxX + 'px', top: pxY + 'px' }));
+            }
+        }
+    }
+
+    function createDiv(className, styles) {
+        let div = document.createElement('div');
+        div.className = className;
+        Object.assign(div.style, styles);
+        return div;
+    }
+
+    function changeZoom(f) { scale *= f; drawGraph(); }
+    function changeYShift(d) { shiftY += d; drawGraph(); }
+
+    /** ПОКЕР (Вариант 65) **/
+
+    function getCardArt(rank) {
+        const r = rank.toLowerCase();
+        if (r.includes('туз') || r === 'a') return '🎯';
+        if (r.includes('король') || r === 'k') return '👑';
+        if (r.includes('дама') || r === 'q') return '👸';
+        if (r.includes('валет') || r === 'j') return '⚔️';
+        return '🃏';
+    }
+
+    function renderCards(handArray) {
+        console.log(handArray)
+        const display = document.getElementById('card-display');
+        display.innerHTML = '';
+        const suits = ['♠', '♥', '♣', '♦'];
+        
+        for (let i = 0; i < handArray.length; i++) {
+            const card = handArray[i];
+            const suit = suits[i % 4];
+            const isRed = (suit === '♥' || suit === '♦');
+            const colorClass = isRed ? 'red' : 'black';
+            const char = card.trim().charAt(0).toUpperCase();
+
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card';
+            cardDiv.innerHTML = `
+                <div class="card-corner ${colorClass}">${char}<br>${suit}</div>
+                <div class="card-center-icon">${getCardArt(card)}</div>
+                <div class="card-corner bottom ${colorClass}">${char}<br>${suit}</div>
+                <div>${suit}<div>
+                <div>${card}<div>
+            `;
+            display.appendChild(cardDiv);
+        }
+    }
+
+    function checkPokerHand() {
+        const input = document.getElementById('cardsInput').value;
+        const msg = document.getElementById('status-msg');
+        const raw = input.split(',').map(s => s.trim()).filter(s => s !== "");
+
+        try {
+            if (raw.length !== 5) throw "Введите ровно 5 карт!";
+            let hand = raw.slice(0, 5); 
+            renderCards(hand);
+            let foundThree = false;
+            for (let i = 0; i < hand.length; i++) {
+                let count = 0;
+                for (let j = 0; j < hand.length; j++) {
+                    if (hand[i].toLowerCase() === hand[j].toLowerCase()) count++;
+                }
+                if (count === 3) { foundThree = true; break; }
+            }
+            if (!foundThree) throw "Тройка не найдена";
+            msg.innerText = "🎉 Есть Тройка!";
+            msg.style.color = "#198754";
+        } catch (e) {
+            msg.innerText = "❌ " + e;
+            msg.style.color = "#dc3545";
+        }
+    }
+
+    window.onload = drawGraph;
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<div class="container">
+    <h1 class="section-title">Мои заказы</h1>
+    {{#if orders.length}}
+        <div class="orders-list">
+            {{#each orders}}
+                <div class="order-card">
+                    <div class="header">
+                        <h3>Заказ #{{this.id}}</h3>
+                        <span class="status {{this.status}}">{{#if (eq this.status 'pending')}}Ожидает{{/if}}{{#if (eq this.status 'processing')}}Обрабатывается{{/if}}{{#if (eq this.status 'shipped')}}Отправлен{{/if}}{{#if (eq this.status 'delivered')}}Доставлен{{/if}}{{#if (eq this.status 'cancelled')}}Отменен{{/if}}</span>
+                    </div>
+                    <p>Дата: {{this.created_at}}</p>
+                    <p>Сумма: {{formatPrice this.total}}</p>
+                    <p>Тип доставки: {{#if (eq this.delivery_type 'delivery')}}Доставка{{else}}Самовывоз{{/if}}</p>
+                    <a href="/order/{{this.id}}" class="btn" style="margin-top: 10px;">Подробнее</a>
+                </div>
+            {{/each}}
+        </div>
+    {{else}}
+        <div class="cart-empty">
+            <h2>Заказов пока нет</h2>
+            <a href="/catalog" class="btn">Перейти в каталог</a>
+        </div>
+    {{/if}}
+</div>
